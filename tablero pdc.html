@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tablero PDC — Técnicos verificados en Playa del Carmen</title>
+<meta name="description" content="Directorio de aire acondicionado, plomería, electricidad e impermeabilización en Playa del Carmen. Horarios reales, reseñas, cotización rápida por WhatsApp.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#0F2027; --panel:#15303D; --panel-2:#1C3B49; --line:#2E5563;
+    --paper:#EDEBE3; --text-light:#EAF2F3; --text-muted:#93AAB1;
+    --amber:#F5B942; --amber-dark:#C98F1F; --teal:#57C2C9; --coral:#E8714A; --off:#3B4F56;
+    --green:#1C7C3E;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html{scroll-behavior:smooth;}
+  body{background:var(--paper);color:var(--ink);font-family:'IBM Plex Sans',sans-serif;line-height:1.5;}
+  h1,h2,h3{font-family:'Space Grotesk',sans-serif;}
+  .mono{font-family:'IBM Plex Mono',monospace;}
+  a{color:inherit;}
+  button{font:inherit;cursor:pointer;border:none;background:none;color:inherit;}
+
+  /* ---------- HERO ---------- */
+  .hero{background:var(--ink);color:var(--text-light);padding:56px 24px 0;position:relative;overflow:hidden;}
+  .hero-inner{max-width:1080px;margin:0 auto;}
+  .eyebrow{font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--amber);display:flex;align-items:center;gap:8px;margin-bottom:18px;}
+  .eyebrow::before{content:"";width:8px;height:8px;background:var(--amber);border-radius:50%;box-shadow:0 0 8px var(--amber);}
+  .hero h1{font-size:clamp(34px,6vw,58px);font-weight:700;letter-spacing:-.01em;max-width:820px;}
+  .hero p.lead{margin-top:16px;font-size:17px;color:var(--text-muted);max-width:600px;}
+  .hero-meta{margin-top:28px;display:flex;gap:28px;flex-wrap:wrap;font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--text-muted);padding-bottom:36px;}
+  .hero-meta strong{color:var(--text-light);font-size:20px;display:block;font-family:'Space Grotesk',sans-serif;}
+
+  .panel-board{max-width:1080px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line);border-bottom:none;border-radius:10px 10px 0 0;overflow:hidden;}
+  .breaker{background:var(--panel);border-right:1px solid var(--line);padding:18px 16px 22px;cursor:pointer;user-select:none;transition:background .15s ease;min-height:44px;}
+  .breaker:last-child{border-right:none;}
+  .breaker:hover{background:var(--panel-2);}
+  .breaker .code{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--text-muted);letter-spacing:.08em;}
+  .breaker .label{font-family:'Space Grotesk',sans-serif;font-size:15px;font-weight:700;margin-top:6px;color:var(--text-light);}
+  .breaker .count{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--text-muted);margin-top:4px;}
+  .switch{width:34px;height:16px;background:var(--off);border-radius:9px;margin-top:14px;position:relative;transition:background .15s ease;}
+  .switch::after{content:"";position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;background:var(--text-light);transition:transform .15s ease;}
+  .breaker.active .switch{background:var(--amber);}
+  .breaker.active .switch::after{transform:translateX(18px);background:var(--ink);}
+  .breaker.active .code{color:var(--amber);}
+  .hazard{height:10px;background:repeating-linear-gradient(135deg,var(--amber) 0 14px,var(--ink) 14px 28px);max-width:1080px;margin:0 auto;}
+
+  /* ---------- TOOLBAR ---------- */
+  .toolbar{max-width:1080px;margin:28px auto 0;padding:0 24px;display:flex;gap:12px;flex-wrap:wrap;align-items:center;}
+  .search-wrap{flex:1;min-width:240px;position:relative;}
+  .search-wrap input{width:100%;padding:13px 16px 13px 40px;border:1.5px solid var(--ink);border-radius:6px;font-family:'IBM Plex Mono',monospace;font-size:14px;background:#fff;color:var(--ink);min-height:44px;}
+  .search-wrap input:focus{outline:2px solid var(--amber-dark);outline-offset:1px;}
+  .search-wrap::before{content:"⌕";position:absolute;left:14px;top:50%;transform:translateY(-50%);font-size:18px;color:var(--off);}
+  .toggle-chip{display:flex;align-items:center;gap:7px;padding:10px 14px;border:1.5px solid var(--ink);border-radius:20px;font-family:'IBM Plex Mono',monospace;font-size:13px;background:#fff;min-height:44px;}
+  .toggle-chip input{width:16px;height:16px;accent-color:var(--amber-dark);}
+  .toggle-chip.on{background:var(--ink);color:var(--text-light);}
+  .result-tag{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--off);white-space:nowrap;margin-left:auto;}
+
+  /* ---------- SPONSOR BANNER ---------- */
+  .sponsor{max-width:1080px;margin:24px auto 0;padding:0 24px;}
+  .sponsor-inner{border:1.5px dashed var(--amber-dark);border-radius:8px;padding:14px 18px;font-family:'IBM Plex Mono',monospace;font-size:12.5px;color:var(--amber-dark);background:#FFF8EA;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;}
+  .sponsor-inner strong{color:var(--ink);font-family:'Space Grotesk',sans-serif;font-size:14px;}
+
+  /* ---------- LISTINGS ---------- */
+  main{max-width:1080px;margin:0 auto;padding:32px 24px 80px;}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:16px;}
+  .card{background:#fff;border:1px solid #D9D4C4;border-radius:8px;padding:18px;position:relative;display:flex;flex-direction:column;gap:10px;}
+  .card.featured{border:1.5px solid var(--amber-dark);box-shadow:0 2px 0 var(--amber);}
+  .featured-badge{position:absolute;top:-10px;right:14px;background:var(--amber);color:var(--ink);font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.05em;text-transform:uppercase;padding:3px 9px;border-radius:10px;font-weight:600;}
+  .card .tag-row{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;}
+  .cat-tag{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.06em;text-transform:uppercase;padding:3px 8px;border-radius:3px;border:1px solid currentColor;}
+  .cat-ac{color:var(--teal);} .cat-plomeria{color:#3E7CB1;} .cat-electricidad{color:var(--amber-dark);} .cat-imper{color:var(--coral);}
+  .rating{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--off);white-space:nowrap;}
+  .card h3{font-size:17px;font-weight:700;color:var(--ink);line-height:1.3;}
+  .card .addr{font-size:12.5px;color:#6B675A;}
+  .verified{display:inline-flex;align-items:center;gap:4px;font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--green);}
+  .verified::before{content:"✓";font-weight:700;}
+  .not-verified{font-family:'IBM Plex Mono',monospace;font-size:11px;color:#8A8672;}
+  .status-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-family:'IBM Plex Mono',monospace;font-size:11.5px;}
+  .status-dot{width:7px;height:7px;border-radius:50%;display:inline-block;}
+  .open .status-dot{background:#1C7C3E;} .open{color:#1C7C3E;}
+  .closed .status-dot{background:#B3492E;} .closed{color:#B3492E;}
+  .unknown .status-dot{background:#9A947E;} .unknown{color:#8A8672;}
+  .badge-24{background:var(--ink);color:var(--amber);padding:1px 6px;border-radius:3px;font-size:10px;}
+  .strengths{display:flex;flex-wrap:wrap;gap:6px;}
+  .strength-tag{font-size:11px;background:#F2F0E6;color:#5B5744;padding:3px 8px;border-radius:4px;font-family:'IBM Plex Mono',monospace;}
+  .flag{font-size:11px;color:#B3492E;font-family:'IBM Plex Mono',monospace;background:#FBEAE4;padding:2px 7px;border-radius:3px;width:fit-content;}
+  .card .actions{display:flex;gap:8px;margin-top:auto;padding-top:8px;flex-wrap:wrap;}
+  .btn{flex:1;min-width:100px;text-align:center;padding:11px 10px;border-radius:6px;font-family:'IBM Plex Mono',monospace;font-size:12.5px;font-weight:500;text-decoration:none;display:block;min-height:44px;line-height:1.7;}
+  .btn-call{background:var(--ink);color:#fff;}
+  .btn-wa{background:#EAF7EC;color:var(--green);border:1px solid var(--green);}
+  .btn-map{background:#EAF1F7;color:#3E7CB1;border:1px solid #3E7CB1;}
+  .btn-quote{background:#fff;color:var(--amber-dark);border:1.5px dashed var(--amber-dark);width:100%;}
+  .btn:hover{filter:brightness(1.08);}
+  .quote-form{display:none;flex-direction:column;gap:8px;border-top:1px dashed #D9D4C4;padding-top:10px;margin-top:4px;}
+  .quote-form.open{display:flex;}
+  .quote-form input,.quote-form textarea{border:1px solid #C9C4B3;border-radius:5px;padding:9px 10px;font-family:'IBM Plex Sans',sans-serif;font-size:13px;min-height:40px;}
+  .quote-form textarea{resize:vertical;min-height:56px;}
+  .quote-form button{background:var(--green);color:#fff;padding:10px;border-radius:5px;font-family:'IBM Plex Mono',monospace;font-size:12.5px;min-height:44px;}
+  .empty{text-align:center;padding:60px 20px;color:#6B675A;font-family:'IBM Plex Mono',monospace;}
+
+  footer{background:var(--ink);color:var(--text-muted);padding:28px 24px;text-align:center;font-family:'IBM Plex Mono',monospace;font-size:12px;}
+  footer strong{color:var(--text-light);}
+
+  @media (max-width:640px){
+    .panel-board{grid-template-columns:repeat(2,1fr);}
+    .breaker:nth-child(2){border-right:none;}
+    .breaker{border-bottom:1px solid var(--line);}
+    .result-tag{margin-left:0;}
+  }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="hero-inner">
+    <div class="eyebrow">Playa del Carmen · Q.R.</div>
+    <h1>Tablero PDC</h1>
+    <p class="lead">El directorio de servicios técnicos para tu casa o condo: horarios reales, reseñas, y cotización directa por WhatsApp — sin intermediarios.</p>
+    <div class="hero-meta">
+      <div><strong id="stat-total">0</strong>técnicos listados</div>
+      <div><strong id="stat-open">0</strong>abiertos ahora</div>
+      <div><strong>PDC</strong>zona de cobertura</div>
+    </div>
+  </div>
+  <div class="panel-board" id="panel-board"></div>
+  <div class="hazard"></div>
+</div>
+
+<div class="toolbar">
+  <div class="search-wrap"><input type="text" id="search" placeholder="Buscar por nombre, colonia o servicio…"></div>
+  <label class="toggle-chip" id="chip-open"><input type="checkbox" id="filter-open"> Abierto ahora</label>
+  <label class="toggle-chip" id="chip-24"><input type="checkbox" id="filter-24"> Urgencia 24/7</label>
+  <div class="result-tag" id="result-count">— resultados</div>
+</div>
+
+<div class="sponsor">
+  <div class="sponsor-inner">
+    <div><strong>Este espacio se vende.</strong> Aparece como patrocinador de una categoría.</div>
+    <div>Escríbenos por WhatsApp para cotizar →</div>
+  </div>
+</div>
+
+<main>
+  <div class="grid" id="grid"></div>
+  <div class="empty" id="empty" style="display:none;">Sin resultados. Prueba otra categoría, quita un filtro, o busca otro término.</div>
+</main>
+
+<footer>
+  <strong>Tablero PDC</strong> — directorio independiente, no afiliado a los negocios listados.<br>
+  Horarios y reseñas tomados de fichas públicas de Google · Verificado = 4.5★+ con 15+ reseñas · Última actualización: agosto 2026
+</footer>
+
+<script>
+/* hours: array [Sun..Sat] each: null (cerrado) | "24" (24h) | [openMin, closeMin] minutos desde medianoche */
+const DATA = [
+  {name:"MasFrio Refrigeración", cat:"ac", rating:4.8, reviews:18, addr:"Av. de las Garzas & Calle Ganzo Blanco", phone:"9841783319", lat:20.6749827, lng:-87.1280437,
+   hours:[null,[540,1080],[540,1080],[540,1080],[540,1080],[540,1080],[540,960]],
+   strengths:["Respuesta rápida reportada"]},
+  {name:"ProCool (Profixes Aire Acondicionado)", cat:"ac", rating:4.1, reviews:36, addr:"Centro", phone:"9841986326", lat:20.620608, lng:-87.074691,
+   hours:[null,[540,1080],[540,1080],[540,1080],[540,1080],[540,1080],[540,840]],
+   strengths:["Puntualidad reportada por varios clientes"], flag:"Reseñas mixtas — verificar antes de contratar"},
+  {name:"FrioTec Del Caribe", cat:"ac", rating:4.4, reviews:33, addr:"Av. Luis Donaldo Colosio, entre 20 y 25", phone:"9841131419", lat:20.6508703, lng:-87.0606217,
+   hours:[null,[480,1140],[480,1140],[480,1140],[480,1140],[480,1140],[480,960]],
+   strengths:["Limpieza profunda de equipos reportada"], flag:"Reseñas mixtas — verificar antes de contratar"},
+  {name:"Servicios Técnicos Pinelo", cat:"ac", rating:3.8, reviews:25, addr:"Luis Donaldo Colosio", phone:"9848594352", lat:20.6548823, lng:-87.0624408,
+   hours:[null,[540,1080],[540,1080],[540,1080],[540,1080],[540,1080],[540,840]],
+   strengths:["Más de una década operando en la zona"], flag:"Reseñas mixtas — verificar antes de contratar"},
+  {name:"Mantenimiento Solución Playa", cat:"electricidad", rating:4.7, reviews:43, addr:"Centro", phone:"9841561516", lat:20.6265825, lng:-87.0786592,
+   hours:["24","24","24","24","24","24","24"],
+   strengths:["Servicio 24/7","Resolución en menos de 2 horas reportada"]},
+  {name:"Moha Instalaciones", cat:"electricidad", rating:5.0, reviews:1, addr:"Calle 3 Sur, Bellavista", phone:"9841139494", lat:20.6367767, lng:-87.102041,
+   hours:["24","24","24","24","24","24","24"],
+   strengths:["Servicio 24/7"], flag:"Pocas reseñas aún"},
+  {name:"Subestec Ingenieros", cat:"electricidad", rating:5.0, reviews:1, addr:"Calle 23 Sur, Bellavista", phone:"9841434193", lat:20.6318706, lng:-87.1054313,
+   hours:[null,[480,1020],[480,1020],[480,1020],[480,1020],[480,1020],[480,840]],
+   strengths:["Enfoque en instalaciones eléctricas de ingeniería"], flag:"Pocas reseñas aún"},
+  {name:"Mantenimiento Integral", cat:"electricidad", rating:5.0, reviews:2, addr:"Gonzalo Guerrero", phone:"9844143770", lat:20.633014, lng:-87.0689264,
+   hours:["24","24","24","24","24","24","24"],
+   strengths:["Servicio 24/7","Trabajo reportado como limpio y organizado"], flag:"Pocas reseñas aún"},
+  {name:"Soluciones del Caribe — Sr. Henry", cat:"plomeria", rating:3.9, reviews:10, addr:"Villas del Sol", phone:"9842187772", lat:20.6708262, lng:-87.1129285,
+   hours:null, hoursUnknown:true,
+   strengths:["Atendió una urgencia en Nochebuena reportada"]},
+  {name:"Plomería Ramírez", cat:"plomeria", rating:null, reviews:0, addr:"Av. de las Garzas, Mz 5", phone:"9842358393", lat:20.6750537, lng:-87.127895,
+   hours:[[540,840],[510,1080],[510,1080],[510,1080],[510,1080],[510,960],null],
+   strengths:[], flag:"Sin reseñas aún"},
+  {name:"He Mayor — Handyman & Plomería", cat:"plomeria", rating:4.7, reviews:65, addr:"Gonzalo Guerrero", phone:"9842331050", lat:20.6292659, lng:-87.071657,
+   hours:[null,[480,1080],[540,1020],[540,1080],[540,1080],[540,1080],[540,900]],
+   strengths:["Paciencia con clientes que hablan poco español, reportada","Proyecto de plomería completo en condominio"]},
+  {name:"NISSI Impermeabilización y Acabados", cat:"imper", rating:5.0, reviews:3, addr:"Av. Petempich, 28 de Julio", phone:"9841835565", lat:20.6618826, lng:-87.0752533,
+   hours:[null,[480,1080],[480,1080],[480,1080],[480,1080],[480,1080],[480,780]],
+   strengths:["Respuesta rápida ante inundación, reportada"]},
+  {name:"Soluciones Definitivas Del Caribe", cat:"imper", rating:4.6, reviews:81, addr:"Av. Constituyentes, Ejido Norte", phone:"9841105037", lat:20.6410689, lng:-87.0870324,
+   hours:[null,[480,1080],[480,1080],[480,1080],[480,1080],[480,1080],[480,840]],
+   strengths:["Ofrece garantía por escrito","Variedad de marcas de impermeabilizante"]},
+  {name:"IMPERQUIMIA Plaza Chacah", cat:"imper", rating:4.9, reviews:67, addr:"Plaza Chacah, Ctra. Fed. Pto. Tulum", phone:"9843153557", lat:20.6194822, lng:-87.0926726,
+   hours:[null,[510,1050],[510,1050],[510,1050],[510,1050],[510,1050],[510,840]],
+   strengths:["Asesoría técnica en sitio incluida"]},
+  {name:"Grupo Imper", cat:"imper", rating:3.8, reviews:13, addr:"Av. Constituyentes, Centro", phone:"9848731171", lat:20.640652, lng:-87.087178,
+   hours:[null,[540,1140],[540,1140],[540,1140],[540,1140],[540,1140],[540,840]],
+   strengths:["Precios competitivos reportados"], flag:"Reseñas mixtas — verificar antes de contratar"},
+];
+
+const CATS = {
+  ac:{code:"01",label:"Aire Acond."},
+  plomeria:{code:"02",label:"Plomería"},
+  electricidad:{code:"03",label:"Electricidad"},
+  imper:{code:"04",label:"Impermeab."}
+};
+
+let activeCats = new Set(Object.keys(CATS));
+let query = "";
+let onlyOpen = false;
+let only24 = false;
+
+function nowInPDC(){
+  const now = new Date();
+  const parts = new Intl.DateTimeFormat('en-US',{timeZone:'America/Cancun',weekday:'short',hour:'2-digit',minute:'2-digit',hour12:false}).formatToParts(now);
+  const map = {};
+  parts.forEach(p=>map[p.type]=p.value);
+  const wdMap = {Sun:0,Mon:1,Tue:2,Wed:3,Thu:4,Fri:5,Sat:6};
+  let hour = parseInt(map.hour,10); if(hour===24) hour=0;
+  const minutes = hour*60 + parseInt(map.minute,10);
+  return {day: wdMap[map.weekday], minutes};
+}
+
+function isOpenNow(item){
+  if(item.hoursUnknown) return null;
+  const {day, minutes} = nowInPDC();
+  const today = item.hours[day];
+  if(today===null) return false;
+  if(today==="24") return true;
+  return minutes>=today[0] && minutes<today[1];
+}
+
+function is24_7(item){
+  if(!item.hours) return false;
+  return item.hours.every(d=>d==="24");
+}
+
+function isVerified(item){
+  return item.rating!==null && item.rating>=4.5 && item.reviews>=15;
+}
+
+function fmtMin(m){
+  const h = Math.floor(m/60), mm = m%60;
+  const period = h>=12 ? 'PM':'AM';
+  let h12 = h%12; if(h12===0) h12=12;
+  return `${h12}:${mm.toString().padStart(2,'0')} ${period}`;
+}
+
+function countFor(cat){ return DATA.filter(d=>d.cat===cat).length; }
+
+function renderPanel(){
+  const board = document.getElementById('panel-board');
+  board.innerHTML = "";
+  Object.entries(CATS).forEach(([key,c])=>{
+    const el = document.createElement('div');
+    el.className = 'breaker' + (activeCats.has(key) ? ' active' : '');
+    el.innerHTML = `<div class="code">CTO-${c.code}</div><div class="label">${c.label}</div><div class="count">${countFor(key)} técnicos</div><div class="switch"></div>`;
+    el.addEventListener('click', ()=>{
+      if(activeCats.has(key)){ if(activeCats.size>1) activeCats.delete(key); }
+      else activeCats.add(key);
+      renderPanel(); renderGrid();
+    });
+    board.appendChild(el);
+  });
+}
+
+function statusMarkup(item){
+  const open = isOpenNow(item);
+  if(open===null) return `<span class="status-row unknown"><span class="status-dot"></span>Horario no confirmado</span>`;
+  if(is24_7(item)) return `<span class="status-row open"><span class="status-dot"></span>Abierto ahora <span class="badge-24">24/7</span></span>`;
+  return open
+    ? `<span class="status-row open"><span class="status-dot"></span>Abierto ahora</span>`
+    : `<span class="status-row closed"><span class="status-dot"></span>Cerrado ahora</span>`;
+}
+
+function stars(r){ return r===null ? '<span class="mono">sin calificar</span>' : `★ ${r.toFixed(1)}`; }
+
+function renderGrid(){
+  const grid = document.getElementById('grid');
+  const empty = document.getElementById('empty');
+  const q = query.trim().toLowerCase();
+  const filtered = DATA.filter(d=>{
+    if(!activeCats.has(d.cat)) return false;
+    if(onlyOpen && isOpenNow(d)!==true) return false;
+    if(only24 && !is24_7(d)) return false;
+    if(!q) return true;
+    return d.name.toLowerCase().includes(q) || d.addr.toLowerCase().includes(q) || CATS[d.cat].label.toLowerCase().includes(q);
+  });
+
+  document.getElementById('result-count').textContent = `${filtered.length} resultado${filtered.length===1?'':'s'}`;
+  document.getElementById('stat-open').textContent = DATA.filter(d=>isOpenNow(d)===true).length;
+  grid.innerHTML = "";
+  empty.style.display = filtered.length ? 'none' : 'block';
+
+  filtered.forEach((d,i)=>{
+    const id = `q_${d.phone}`;
+    const card = document.createElement('div');
+    card.className = 'card' + (isVerified(d) ? ' featured' : '');
+    const waMsg = encodeURIComponent(`Hola, vi tu contacto en Tablero PDC y quisiera pedir información sobre servicio de ${CATS[d.cat].label.toLowerCase()}.`);
+    const mapUrl = `https://www.google.com/maps?q=${d.lat},${d.lng}`;
+    card.innerHTML = `
+      ${isVerified(d) ? '<div class="featured-badge">Verificado</div>' : ''}
+      <div class="tag-row">
+        <span class="cat-tag cat-${d.cat}">${CATS[d.cat].label}</span>
+        <span class="rating">${stars(d.rating)}${d.reviews?` (${d.reviews})`:''}</span>
+      </div>
+      <h3>${d.name}</h3>
+      <div class="addr">${d.addr} · Playa del Carmen</div>
+      ${statusMarkup(d)}
+      ${isVerified(d) ? '<div class="verified">Verificado por el directorio</div>' : '<div class="not-verified">Aún no verificado directamente</div>'}
+      ${d.strengths && d.strengths.length ? `<div class="strengths">${d.strengths.map(s=>`<span class="strength-tag">${s}</span>`).join('')}</div>` : ''}
+      ${d.flag ? `<div class="flag">⚠ ${d.flag}</div>` : ''}
+      <div class="actions">
+        <a class="btn btn-call" href="tel:+52${d.phone}">Llamar</a>
+        <a class="btn btn-wa" href="https://wa.me/52${d.phone}?text=${waMsg}" target="_blank" rel="noopener">WhatsApp</a>
+        <a class="btn btn-map" href="${mapUrl}" target="_blank" rel="noopener">Ver en mapa</a>
+      </div>
+      <button class="btn btn-quote" data-target="${id}">Cotización rápida</button>
+      <div class="quote-form" id="${id}">
+        <input type="text" placeholder="Tu nombre" id="${id}_name">
+        <textarea placeholder="Describe brevemente lo que necesitas"></textarea>
+        <button type="button" class="send-quote" data-phone="${d.phone}" data-form="${id}">Enviar por WhatsApp</button>
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+
+  grid.querySelectorAll('.btn-quote').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      document.getElementById(btn.dataset.target).classList.toggle('open');
+    });
+  });
+  grid.querySelectorAll('.send-quote').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const wrap = document.getElementById(btn.dataset.form);
+      const name = wrap.querySelector('input').value || 'un vecino de Playa del Carmen';
+      const desc = wrap.querySelector('textarea').value || 'necesito una cotización';
+      const msg = encodeURIComponent(`Hola, soy ${name} y vi tu contacto en Tablero PDC. Necesito: ${desc}`);
+      window.open(`https://wa.me/52${btn.dataset.phone}?text=${msg}`, '_blank');
+    });
+  });
+}
+
+document.getElementById('search').addEventListener('input', e=>{ query = e.target.value; renderGrid(); });
+document.getElementById('filter-open').addEventListener('change', e=>{
+  onlyOpen = e.target.checked;
+  document.getElementById('chip-open').classList.toggle('on', onlyOpen);
+  renderGrid();
+});
+document.getElementById('filter-24').addEventListener('change', e=>{
+  only24 = e.target.checked;
+  document.getElementById('chip-24').classList.toggle('on', only24);
+  renderGrid();
+});
+
+document.getElementById('stat-total').textContent = DATA.length;
+renderPanel();
+renderGrid();
+</script>
+
+</body>
+</html>
